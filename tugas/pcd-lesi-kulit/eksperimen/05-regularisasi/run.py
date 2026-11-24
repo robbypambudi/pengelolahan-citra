@@ -82,8 +82,16 @@ def latih(model, X, M, y, idx_lat, idx_val, cfg, strategi, seed, varian):
             opt.step()
             jadwal.step()
             total_loss += loss.item() * len(b)
-        bacc_val = balanced_accuracy_score(y[idx_val], eks01.prediksi(model, X, M, idx_val, cfg).argmax(1))
+        p_val = eks01.prediksi(model, X, M, idx_val, cfg)
+        bacc_val = balanced_accuracy_score(y[idx_val], p_val.argmax(1))
+        # loss validasi (tanpa mixup/cutmix): NLL softmax polos (= dasar keputusan argmax) dan
+        # NLL logit-adjusted (= objektif latih). Hanya dicatat; tidak memengaruhi pelatihan.
+        log_p = np.log(np.clip(p_val, 1e-12, None))
+        la = log_p + tau * np.log(prior)
+        la = la - np.logaddexp.reduce(la, axis=1, keepdims=True)
+        baris_y = np.arange(len(idx_val)), y[idx_val]
         riwayat.append({"epoch": ep + 1, "loss": total_loss / len(urut), "bacc_val": float(bacc_val),
+                        "loss_val": float(-log_p[baris_y].mean()), "loss_val_la": float(-la[baris_y].mean()),
                         "detik": round(time.time() - t0, 1)})
     return model, riwayat, prior
 

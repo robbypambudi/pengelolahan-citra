@@ -1,0 +1,44 @@
+# Eksperimen 08 — ulangan konfirmasi eksperimen 06 pada split v1 (dedup, eksperimen 07), seed ulangan 1 dan 2.
+# Semua pengaturan selain blok `split` SAMA dengan eksperimen 05/06. Yang baru: loss validasi per epoch dicatat.
+# Hipotesis dan aturan keputusan dibekukan di README.md SEBELUM run penuh (25 Nov 2026).
+nama: konfirmasi-split-v1
+mode: penuh
+seed: 42
+
+data: {ukuran_cache: 256, ukuran_input: 224, sumber_mask: otsu, maks_citra: null}
+
+split:
+  berkas: data/split/folds-v1-dedup.csv   # split v1 (eksperimen 07), kolom fold_r1, fold_r2
+  kolom_grup: grup_v1                     # lesion_id setelah duplikat digabung
+  n_fold: 5
+  seed_ulangan: [1, 2]    # partisi v1 ≠ v0 (ARI ≈ 0,0004), jadi fold uji baru bagi semua varian
+  fold_dipakai: null
+  frac_validasi: 0.1
+
+latih: {epoch: 20, batch: 64, lr_dasar: 3.0e-4, lr_modul: 3.0e-3, weight_decay: 1.0e-4,
+        warmup_epoch: 1, amp: true, batch_eval: 256}
+
+augmentasi: {rotasi: true, flip: true, skala_min: 0.8, geser: 0.1, kecerahan: 0.1, kontras: 0.1}
+
+model: {lapisan_m3: 16, lebar_cincin_px: 16, k_rambut: 11, p_awal: 6.0, bottleneck: 128, dilasi_tutup_px: 16}
+
+strategi: {kode: S6-logit-adj, loss: logit_adjusted, tau: 1.0}
+
+varian:
+  - {kode: A0}                                                         # acuan
+  - {kode: R-mixup, regime: {mixup: 0.2}}                              # = eksperimen 05
+  - {kode: R-sd, regime: {stochastic_depth: 0.2}}                      # = eksperimen 05
+  - {kode: R-cutmix, regime: {cutmix: 1.0}}                            # = eksperimen 05
+  - {kode: R-cutmix-sd, regime: {cutmix: 1.0, stochastic_depth: 0.2}}  # eksploratif, DI LUAR keluarga uji
+
+statistik:
+  pembanding: A0
+  alpha: 0.05
+  sesoi_bacc: 0.02
+  kandidat: [R-mixup, R-sd, R-cutmix, R-cutmix-sd]   # hanya untuk ringkasan bawaan eksperimen 03
+  konfirmasi:
+    primer: [R-mixup, R-sd, R-cutmix]                # H1: X|argmax − A0|argmax, Holm atas 3
+    sekunder: [R-mixup, R-sd, R-cutmix]              # H2: X|argmax − A0|bias_val, Holm atas 3
+    eksploratif: [R-cutmix-sd]                       # dilaporkan, tanpa klaim
+    fokus: R-cutmix                                  # H3: R-cutmix|argmax − A0|argmax, satu uji, tanpa Holm
+  pembanding_v0: tugas/pcd-lesi-kulit/eksperimen/06-konfirmasi-regularisasi/hasil/20261115-150601  # deskriptif

@@ -123,8 +123,16 @@ def main(folder=None, pembuat=None, pelatih=None):
     otsu_ok = ~meta["otsu_gagal"].to_numpy().astype(bool)
 
     cs, strategi = cfg["split"], cfg["strategi"]
-    folds = {r: buat_fold_grup(meta, cs["n_fold"], seed=r) for r in cs["seed_ulangan"]}
-    assert all(cek_kebocoran(meta, f) == 0 for f in folds.values())
+    kg = cs.get("kolom_grup", "lesion_id")
+    if cs.get("berkas"):   # split dibekukan sebagai file (mis. data/split/folds-v1-dedup.csv, eksperimen 07)
+        tabel = pd.read_csv(ROOT / cs["berkas"]).set_index("image").loc[meta["image"]]
+        assert (tabel["dx"].to_numpy() == meta["dx"].to_numpy()).all(), "label berkas split ≠ metadata"
+        if kg not in meta:
+            meta = meta.assign(**{kg: tabel[kg].to_numpy()})
+        folds = {r: tabel[f"fold_r{r}"].to_numpy() for r in cs["seed_ulangan"]}
+    else:
+        folds = {r: buat_fold_grup(meta, cs["n_fold"], seed=r, kolom_grup=kg) for r in cs["seed_ulangan"]}
+    assert all(cek_kebocoran(meta, f, kg) == 0 and cek_kebocoran(meta, f) == 0 for f in folds.values())
 
     biaya = {v["kode"]: hitung_biaya(pembuat(v, cfg["model"])) for v in cfg["varian"]}
 
@@ -132,7 +140,8 @@ def main(folder=None, pembuat=None, pelatih=None):
     for r in cs["seed_ulangan"]:
         for f in (cs["fold_dipakai"] if cs["fold_dipakai"] is not None else range(cs["n_fold"])):
             idx_uji = np.flatnonzero(folds[r] == f)
-            idx_lat, idx_val = sub_validasi(meta, np.flatnonzero(folds[r] != f), cs["frac_validasi"], seed=r * 100 + f)
+            idx_lat, idx_val = sub_validasi(meta, np.flatnonzero(folds[r] != f), cs["frac_validasi"], seed=r * 100 + f,
+                                         kolom_grup=kg)
             for v in cfg["varian"]:
                 path = run / "per_run" / f"{v['kode']}_r{r}_f{f}.json"
                 if path.exists():
