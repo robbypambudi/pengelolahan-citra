@@ -1,0 +1,10 @@
+# Eksperimen 07 — split v1 (dedup lintas lesion_id). Bukan eksperimen model; tidak ada pelatihan.
+nama: split-v1-dedup
+seed: 0
+k_tetangga: 10          # tetangga terdekat embedding per citra
+phash_maks: 12          # sumber kandidat kedua: pHash dihedral ≤ 12 ...
+ncc_min: 0.90           # ... dan NCC dihedral 48 px ≥ 0,90
+n_acak: 5000            # pasangan acak lesi-beda sebagai kontrol negatif
+dilasi_mask_px: 24      # titik kunci SIFT hanya di mask Otsu yang didilasi (bila Otsu tidak gagal)
+ambang_inlier: 12       # kandidat lesi-beda dengan inlier ≥ ambang ditinjau visual
+seed_ulangan: [0, 1, 2]

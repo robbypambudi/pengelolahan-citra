@@ -83,14 +83,14 @@ Lokasi: `tugas/pcd-lesi-kulit/eksperimen/00-replikasi-shetty-L0/`
 - [ ] Profil artefak: perkiraan proporsi citra berambut, bersudut gelap, dan berpenggaris (sampel manual ±200 citra). Ini menjadi dasar RQ2.
 
 ### 1c. Pemeriksaan duplikat & irisan
-- [ ] *Perceptual hash* (pHash/dHash) di dalam HAM10000 untuk menemukan duplikat dengan `lesion_id` berbeda
+- [x] *Perceptual hash* (pHash/dHash) di dalam HAM10000 untuk menemukan duplikat dengan `lesion_id` berbeda → eksperimen 07 (`07-split-v1-dedup/`, run `20261116-033029`): pHash saja tidak diskriminatif; kandidat embedding + SIFT + tinjauan visual → 27 pasangan duplikat, 7.470 → 7.445 grup; v0 seed 0 membocorkan 20/27 pasangan. Label visual dari agen, perlu dicek pengguna
 - [ ] HAM10000 vs ISIC 2018 Test, untuk memastikan uji eksternal benar-benar terpisah
 - [ ] HAM10000 vs ISIC 2018 Task 1, untuk memastikan lesi uji tidak ikut melatih U-Net
 
 ### 1d. Protokol split (dibekukan sebagai file)
 - [ ] Uji eksternal = ISIC 2018 Test, **tidak disentuh** sampai Plan 4 tahap akhir
 - [ ] Internal: **StratifiedGroupKFold 3×5 (berulang, 3 seed split)** dengan grup = `lesion_id` (setelah duplikat digabung ke grup yang sama), plus fold validasi dalam untuk tuning. Lihat Sidang Babak 8: 5 fold saja tidak bisa mencapai p<0,05.
-- [ ] Simpan `data/split/folds.csv` (image_id, lesion_id, dx, fold) dan commit
+- [x] Simpan `data/split/folds.csv` (image_id, lesion_id, dx, fold) dan commit → `data/split/folds-v1-dedup.csv` (grup_v1, fold_r0..r2)
 - [ ] Tes otomatis `tests/test_split.py`: tidak ada `lesion_id` atau hash duplikat yang muncul di dua fold, dan proporsi kelas per fold mirip
 
 **Luaran:** `data/README.md` (*datasheet*), notebook EDA, `data/split/folds.csv`, laporan duplikat.
