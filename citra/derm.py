@@ -1,6 +1,6 @@
 """Derm-MobileNetV3: MobileNetV3-Large + prior pengolahan citra yang bisa dilatih (RQ5).
 
-Desain: `riset/PROPOSAL.md` (RQ5, H5a–H5d) dan `riset/LITERATUR-DERM-MOBILENETV3.md`.
+Desain: `docs/research/PROPOSAL.md` (RQ5, H5a–H5d) dan `docs/research/LITERATUR-DERM-MOBILENETV3.md`.
 
 Prinsip utama: blok MobileNetV3-Large asli tidak diubah. Setiap modul ditambahkan sehingga
 pada langkah ke-0 keluaran Derm-MobileNetV3 identik dengan MobileNetV3-Large polos (A0):

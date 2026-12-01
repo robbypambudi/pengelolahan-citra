@@ -14,7 +14,7 @@ dan CNN ringan (Derm-MobileNetV3), dengan evaluasi yang ketat terhadap kebocoran
   improved MobileNet-V3 with hyperparameters optimization. *Scientific Reports, 14*, 4299.
   https://doi.org/10.1038/s41598-024-54212-8
 
-Ringkasan dan analisis kritis keduanya ada di `referensi/RINGKASAN-REFERENSI-UTAMA.md`.
+Ringkasan dan analisis kritis keduanya ada di `references/RINGKASAN-REFERENSI-UTAMA.md`.
 
 ## Persiapan
 
@@ -32,26 +32,32 @@ Dataset HAM10000 tidak disertakan. Unduh dari
 ## Struktur
 
 ```
-citra/        paket bersama: I/O, metrik, fitur, segmentasi, split, deduplikasi, model Derm
-tests/        tes unit untuk paket citra/
+citra/                      paket bersama: I/O, metrik, fitur, segmentasi, split, deduplikasi, model Derm
+tests/                      tes unit untuk paket citra/
+experiments/<nn>-<nama>/    eksperimen bernomor: README (protokol & kesimpulan), config, skrip
 data/
-  mentah/     dataset asli (tidak di-commit)
-  olahan/     hasil praproses (tidak di-commit)
-  split/      berkas fold tetap (v0 per lesi, v1 dedup)
-paper-1/      reproduksi mandiri Shetty dkk. (2022)
-referensi/    paper utama dan ringkasannya
-riset/        validasi ide, rencana kerja, proposal, studi literatur
-template/     templat eksperimen dan makalah
-tugas/        satu folder per tugas: soal, eksperimen/, hasil/
+  mentah/                   dataset asli (tidak di-commit)
+  olahan/                   hasil praproses (tidak di-commit)
+  split/                    berkas fold tetap (v0 per lesi, v1 dedup)
+reports/
+  fp-v1/                    laporan final project v1 (naskah, gambar, skrip pembangun .docx)
+  figures/                  skrip dan gambar ilustrasi metode
+  slides/                   deck hasil eksperimen
+docs/
+  research/                 validasi ide, rencana kerja, proposal, studi literatur
+  assignment/               ketentuan tugas dari dosen
+references/                 paper utama dan ringkasannya
+reproductions/shetty-2022/  reproduksi mandiri Shetty dkk. (2022)
+templates/                  templat eksperimen dan makalah
 ```
 
 ## Eksperimen
 
-Setiap eksperimen berada di `tugas/<tugas>/eksperimen/<nn>-<nama>/` dan berisi `README.md`
+Setiap eksperimen berada di `experiments/<nn>-<nama>/` dan berisi `README.md`
 (protokol dan kesimpulan), `config.yaml`, serta `run.py`.
 
 ```bash
-uv run python tugas/pcd-lesi-kulit/eksperimen/03-derm-v2/run.py --config config-cepat.yaml
+uv run python experiments/03-derm-v2/run.py --config config-cepat.yaml
 ```
 
 Setiap run menulis ke `hasil/<waktu>/` di folder eksperimennya: salinan `config.yaml`,

@@ -14,7 +14,7 @@ __pycache__/
 data/mentah/*
 data/olahan/*
 !data/**/.gitkeep
-tugas/**/eksperimen/**/hasil/
+experiments/*/hasil/
 *.pt
 *.pth
 *.ckpt
