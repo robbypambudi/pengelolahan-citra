@@ -1,0 +1,47 @@
+# Eksperimen 10 — baseline kuat dan backbone kedua pada split v1 (seed ulangan 1 dan 2, 10 fold).
+# Semua pengaturan latih SAMA dengan eksperimen 08; yang baru hanya varian di bawah.
+# Hipotesis dan aturan keputusan dibekukan di README.md SEBELUM run apa pun (2 Des 2026).
+nama: baseline-kuat
+mode: penuh
+seed: 42
+simpan_pred_val: true          # prediksi validasi dalam disimpan untuk temperature scaling pasca-latih
+
+data: {ukuran_cache: 256, ukuran_input: 224, sumber_mask: otsu, maks_citra: null}
+
+split:
+  berkas: data/split/folds-v1-dedup.csv
+  kolom_grup: grup_v1
+  n_fold: 5
+  seed_ulangan: [1, 2]
+  fold_dipakai: null
+  frac_validasi: 0.1
+
+latih: {epoch: 20, batch: 64, lr_dasar: 3.0e-4, lr_modul: 3.0e-3, weight_decay: 1.0e-4,
+        warmup_epoch: 1, amp: true, batch_eval: 256}
+
+augmentasi: {rotasi: true, flip: true, skala_min: 0.8, geser: 0.1, kecerahan: 0.1, kontras: 0.1}
+
+model: {lapisan_m3: 16, lebar_cincin_px: 16, k_rambut: 11, p_awal: 6.0, bottleneck: 128, dilasi_tutup_px: 16}
+
+strategi: {kode: S6-logit-adj, loss: logit_adjusted, tau: 1.0}
+
+varian:
+  - {kode: A0}                                                     # = eksperimen 08 (cek determinisme)
+  - {kode: A0-ES, regime: {checkpoint: min_loss_val_la}}           # early stopping: epoch dgn NLL-LA validasi minimum
+  - {kode: A0-LS, regime: {label_smoothing: 0.1}}                  # label smoothing (Szegedy dkk., 2016)
+  - {kode: A0-WD, regime: {weight_decay: 0.5}}                     # weight decay 5000× (lr·wd = 1,5e-4/langkah)
+  - {kode: R-cutmix, regime: {cutmix: 1.0}}                        # = eksperimen 08 (cek determinisme)
+  - {kode: RN50-A0, backbone: resnet50}                            # backbone kedua, polos
+  - {kode: RN50-cutmix, backbone: resnet50, regime: {cutmix: 1.0}} # backbone kedua + CutMix
+
+statistik:
+  pembanding: A0
+  alpha: 0.05
+  sesoi_bacc: 0.02
+  rasio_keputusan: konservatif      # n_uji / n_latih (tanpa validasi dalam); rasio lama dilaporkan berdampingan
+  kandidat: [A0-ES, A0-LS, A0-WD, R-cutmix]          # hanya untuk ringkasan bawaan alur eksperimen 03
+  konfirmasi:
+    H4: {x: R-cutmix, lawan: [A0-ES, A0-LS, A0-WD]}  # X|argmax − lawan|argmax, Holm atas 3
+    H5: {x: [A0-ES, A0-LS, A0-WD], lawan: A0}        # X|argmax − A0|argmax, Holm atas 3
+    H6: {x: RN50-cutmix, lawan: RN50-A0}             # satu uji, tanpa Holm
+  determinisme: experiments/08-konfirmasi-split-v1/hasil/20261125-035501   # A0 & R-cutmix harus identik

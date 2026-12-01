@@ -410,6 +410,37 @@ def buat_varian_lilhore(n_kelas=7, pralatih=True):
 
 
 # --------------------------------------------------------------------------- biaya
+class ResNet50Polos(nn.Module):
+    """ResNet-50 polos (He dkk., 2016) sebagai backbone kedua (eksperimen 10/11).
+
+    Antarmukanya sama dengan DermMobileNetV3 tanpa modul (A0): normalisasi ImageNet di dalam
+    forward, nama parameter `features.` / `classifier.` (dipakai hitung_biaya), tanpa mask.
+    Bobot pralatih: torchvision IMAGENET1K_V2.
+    """
+
+    butuh_mask = False
+
+    def __init__(self, n_kelas=7, pralatih=True):
+        super().__init__()
+        bobot = torchvision.models.ResNet50_Weights.IMAGENET1K_V2 if pralatih else None
+        d = torchvision.models.resnet50(weights=bobot)
+        self.features = nn.Sequential(d.conv1, d.bn1, d.relu, d.maxpool, d.layer1, d.layer2, d.layer3, d.layer4)
+        self.avgpool = d.avgpool
+        self.classifier = nn.Linear(d.fc.in_features, n_kelas)
+        self.register_buffer("mean", torch.tensor(IMAGENET_MEAN).view(1, 3, 1, 1), persistent=False)
+        self.register_buffer("std", torch.tensor(IMAGENET_STD).view(1, 3, 1, 1), persistent=False)
+
+    def forward(self, x, mask=None):
+        h = self.features((x - self.mean) / self.std)
+        return self.classifier(torch.flatten(self.avgpool(h), 1))
+
+    def kelompok_parameter(self, lr_dasar, lr_modul=None, weight_decay=1e-4):
+        return [{"params": list(self.parameters()), "lr": lr_dasar, "weight_decay": weight_decay}]
+
+    def parameter_terpelajari(self):
+        return {}
+
+
 def hitung_biaya(model, ukuran=224, perangkat="cpu"):
     """Jumlah parameter (total, tambahan dari modul baru) dan FLOPs satu citra."""
     from torch.utils.flop_counter import FlopCounterMode

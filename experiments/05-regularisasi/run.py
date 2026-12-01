@@ -38,7 +38,8 @@ def buat_model(v, cm):
 
 def latih(model, X, M, y, idx_lat, idx_val, cfg, strategi, seed, varian):
     rg = varian.get("regime", {})
-    cl, ukuran = {**cfg["latih"], **({"epoch": rg["epoch"]} if "epoch" in rg else {})}, cfg["data"]["ukuran_input"]
+    # regime boleh menimpa epoch/weight_decay (eksperimen 10); bawaan = cfg["latih"] apa adanya
+    cl, ukuran = {**cfg["latih"], **{k: rg[k] for k in ("epoch", "weight_decay") if k in rg}}, cfg["data"]["ukuran_input"]
     if strategi.get("loss") != "logit_adjusted":
         raise ValueError("eksperimen 05 hanya untuk S6-logit-adj")
     gen = torch.Generator().manual_seed(seed)
@@ -59,6 +60,8 @@ def latih(model, X, M, y, idx_lat, idx_val, cfg, strategi, seed, varian):
         return F.cross_entropy(logit + tau * log_prior, yb, label_smoothing=ls)
 
     riwayat = []
+    checkpoint = rg.get("checkpoint")      # eksperimen 10: "min_loss_val_la" = early stopping (pulihkan epoch terbaik)
+    terbaik = (math.inf, None, None)       # (loss_val_la, epoch, state_dict di CPU)
     for ep in range(cl["epoch"]):
         model.train()
         urut = idx_lat[torch.randperm(len(idx_lat), generator=gen).numpy()]
@@ -93,6 +96,14 @@ def latih(model, X, M, y, idx_lat, idx_val, cfg, strategi, seed, varian):
         riwayat.append({"epoch": ep + 1, "loss": total_loss / len(urut), "bacc_val": float(bacc_val),
                         "loss_val": float(-log_p[baris_y].mean()), "loss_val_la": float(-la[baris_y].mean()),
                         "detik": round(time.time() - t0, 1)})
+        if checkpoint == "min_loss_val_la" and riwayat[-1]["loss_val_la"] < terbaik[0]:
+            terbaik = (riwayat[-1]["loss_val_la"], ep + 1,
+                       {k: v.detach().to("cpu", copy=True) for k, v in model.state_dict().items()})
+    if checkpoint == "min_loss_val_la":
+        model.load_state_dict(terbaik[2])
+        riwayat[-1].update(epoch_terpilih=terbaik[1], loss_val_la_terpilih=float(terbaik[0]))
+    elif checkpoint is not None:
+        raise ValueError(f"checkpoint tidak dikenal: {checkpoint}")
     return model, riwayat, prior
 
 

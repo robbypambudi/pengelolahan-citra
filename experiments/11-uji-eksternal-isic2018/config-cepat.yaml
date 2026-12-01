@@ -1,0 +1,63 @@
+# Uji jalan; angkanya TIDAK untuk laporan.
+# Eksperimen 11 — uji eksternal SEKALI pada ISIC 2018 Task 3 Test (1.512 citra).
+# Model dilatih pada seluruh HAM10000 (dikurangi validasi dalam 10% per grup_v1), 3 seed per varian.
+# Hipotesis dan aturan keputusan dibekukan di README.md SEBELUM run apa pun (2 Des 2026).
+nama: uji-eksternal-isic2018-cepat
+mode: cepat
+seed: 42
+seed_latih: [1]
+
+data:
+  ukuran_cache: 256
+  ukuran_input: 224
+  sumber_mask: otsu
+  maks_citra: 1500
+  uji_input: data/mentah/isic2018/ISIC2018_Task3_Training_Input   # uji semu: data uji asli TIDAK disentuh
+  uji_label: data/mentah/isic2018/ISIC2018_Task3_Training_GroundTruth/ISIC2018_Task3_Training_GroundTruth.csv
+  maks_uji: 300
+
+split:
+  berkas: data/split/folds-v1-dedup.csv
+  kolom_grup: grup_v1
+  frac_validasi: 0.1
+
+latih: {epoch: 2, batch: 64, lr_dasar: 3.0e-4, lr_modul: 3.0e-3, weight_decay: 1.0e-4,
+        warmup_epoch: 1, amp: true, batch_eval: 256}
+
+augmentasi: {rotasi: true, flip: true, skala_min: 0.8, geser: 0.1, kecerahan: 0.1, kontras: 0.1}
+
+model: {lapisan_m3: 16, lebar_cincin_px: 16, k_rambut: 11, p_awal: 6.0, bottleneck: 128, dilasi_tutup_px: 16}
+
+strategi: {kode: S6-logit-adj, loss: logit_adjusted, tau: 1.0}
+
+varian:                                                            # sama persis dengan eksperimen 08/10
+  - {kode: A0}
+  - {kode: A0-ES, regime: {checkpoint: min_loss_val_la}}
+  - {kode: A0-LS, regime: {label_smoothing: 0.1}}
+  - {kode: A0-WD, regime: {weight_decay: 0.5}}
+  - {kode: R-mixup, regime: {mixup: 0.2}}
+  - {kode: R-sd, regime: {stochastic_depth: 0.2}}
+  - {kode: R-cutmix, regime: {cutmix: 1.0}}
+  - {kode: RN50-A0, backbone: resnet50}
+  - {kode: RN50-cutmix, backbone: resnet50, regime: {cutmix: 1.0}}
+
+tumpang_tindih:                     # cek irisan citra uji vs HAM10000 (metode eksperimen 07)
+  k_tetangga: 10
+  phash_maks: 12
+  ncc_min: 0.90
+  dilasi_mask_px: 24
+  inlier_kuat: 25                   # ≥ 25: dianggap tumpang tindih (0/5.000 pasangan acak di eksperimen 07)
+  inlier_ragu: 12                   # 12–24: ragu, dilaporkan saja
+
+statistik:
+  alpha: 0.05
+  sesoi_bacc: 0.02
+  n_boot: 200
+  seed_boot: 2026
+  strata: true
+  konfirmasi:
+    X1: [[R-cutmix, argmax, A0, argmax]]                                   # utama, satu uji
+    X2: [[R-cutmix, argmax, A0, bias_val]]                                 # satu uji
+    X3: [[R-cutmix, argmax, A0-ES, argmax], [R-cutmix, argmax, A0-LS, argmax],
+         [R-cutmix, argmax, A0-WD, argmax]]                                # Holm atas 3
+    X4: [[RN50-cutmix, argmax, RN50-A0, argmax]]                           # satu uji

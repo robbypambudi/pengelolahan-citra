@@ -175,6 +175,11 @@ def main(folder=None, pembuat=None, pelatih=None):
                 pd.DataFrame(p_uji, columns=[f"p_{k}" for k in KELAS]).assign(
                     image=meta["image"].to_numpy()[idx_uji], dx=meta["dx"].to_numpy()[idx_uji],
                     varian=v["kode"], ulangan=r, fold=f).to_csv(run / "per_run" / f"{v['kode']}_r{r}_f{f}_preds.csv", index=False)
+                if cfg.get("simpan_pred_val"):    # eksperimen 10: untuk temperature scaling pasca-latih
+                    pd.DataFrame(p_val, columns=[f"p_{k}" for k in KELAS]).assign(
+                        image=meta["image"].to_numpy()[idx_val], dx=meta["dx"].to_numpy()[idx_val],
+                        varian=v["kode"], ulangan=r, fold=f).to_csv(
+                        run / "per_run" / f"{v['kode']}_r{r}_f{f}_preds_val.csv", index=False)
                 if f == 0 and r == cs["seed_ulangan"][0]:
                     if isinstance(model, TutupInput):
                         simpan_contoh_tutup(model, X, M, idx_uji, cfg, run / "contoh" / f"{v['kode']}_input.jpg")

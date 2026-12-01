@@ -6,7 +6,7 @@ torch = pytest.importorskip("torch")
 
 from citra.derm import (  # noqa: E402
     DermMobileNetV3, PelemahRambut, PoolingLesiSekitar, ShadesOfGrayTerlatih,
-    buat_varian_lilhore, hitung_biaya, mask_cincin,
+    ResNet50Polos, buat_varian_lilhore, hitung_biaya, mask_cincin,
 )
 
 
@@ -166,3 +166,15 @@ def test_tutup_input_lesi_dan_latar():
     with pytest.raises(ValueError):
         TutupInput(dalam, "cincin")
     assert TutupInput(dalam, "lesi")(x, mask).shape == (2, 7)
+
+
+# ---------------------------------------------------------------- backbone kedua
+def test_resnet50_polos_bentuk_dan_biaya():
+    model = ResNet50Polos(n_kelas=7, pralatih=False).eval()
+    x, _ = _input(b=2, s=128)
+    with torch.no_grad():
+        assert model(x).shape == (2, 7)
+    grup = model.kelompok_parameter(1e-3, None, 1e-4)
+    assert sum(p.numel() for g in grup for p in g["params"]) == sum(p.numel() for p in model.parameters())
+    b = hitung_biaya(model, ukuran=128)
+    assert b["parameter_tambahan"] == 0 and b["flops"] > 0
