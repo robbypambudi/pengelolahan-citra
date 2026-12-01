@@ -1,0 +1,18 @@
+# Eksperimen 09 — analisis ulang dari keluaran tersimpan (TANPA melatih ulang). Semua bagian EKSPLORATIF/sensitivitas:
+# ditambahkan setelah hasil eksperimen 01–08 dilihat, sebagai tanggapan atas tinjauan kritis 2 Des 2026.
+nama: analisis-ulang
+seed: 42
+sesoi_bacc: 0.02
+alpha: 0.05
+run:
+  e01: experiments/01-derm-mobilenetv3/hasil/20261108-222958
+  e03: experiments/03-derm-v2/hasil/20261109-054525
+  e04: experiments/04-attention/hasil/20261109-123813
+  e05: experiments/05-regularisasi/hasil/20261109-164154
+  e06: experiments/06-konfirmasi-regularisasi/hasil/20261115-150601
+  e08: experiments/08-konfirmasi-split-v1/hasil/20261125-035501
+tost:                              # klaim "modul arsitektur tidak mengungguli A0" (naskah FP v1, Tabel 2)
+  e01: {keputusan: argmax, varian: [A0+P, AL, A1, A3, A3-L, A3-C, A4]}
+  e03: {keputusan: bias_val, varian: [A3-b12-r16, A3-b12-r32, A3-b12-r48, A3-b16-r16, A3-b6-r16]}
+  e04: {keputusan: bias_val, varian: [CA-akhir, CA-blok, CBAM-akhir, CBAM-blok]}
+split_v1: {berkas: data/split/folds-v1-dedup.csv, kolom_grup: grup_v1, frac_validasi: 0.1}
