@@ -62,7 +62,57 @@ uv run python experiments/10-baseline-kuat/run.py --analisis hasil/<waktu>     #
 ```
 
 ## Hasil
-[BELUM DIJALANKAN]
+Run `hasil/20261202-015840`. Durasi 3,03 jam (RTX 3080 Ti, 70 run). Kode identik dengan commit `323779c`; berkas `perubahan_belum_commit.patch` hanya mendaftar berkas laporan yang belum dilacak.
+
+**Determinisme.** BACC per fold A0 dan R-cutmix identik dengan eksperimen 08 di 20 baris (selisih maksimum 0,0). Artinya kedua varian di sini adalah run yang sama dengan eksperimen 08, sehingga perbandingan dengan varian baru sah.
+
+### Ringkasan per varian (uji, rata-rata 10 fold)
+| Varian | Keputusan | BACC val | BACC uji (SD) | F1 makro | AUROC makro | Sens. mel | ECE |
+|---|---|---|---|---|---|---|---|
+| A0 | argmax | 0,745 | 0,733 (0,019) | 0,694 | 0,959 | 0,523 | 0,110 |
+| A0-ES | argmax | 0,719 | 0,702 (0,030) | 0,621 | 0,949 | 0,519 | 0,061 |
+| A0-LS | argmax | 0,715 | 0,712 (0,018) | 0,528 | 0,920 | 0,457 | 0,232 |
+| A0-WD | argmax | 0,747 | 0,738 (0,018) | 0,692 | 0,955 | 0,524 | 0,099 |
+| R-cutmix | argmax | 0,761 | **0,765** (0,025) | 0,660 | 0,964 | 0,575 | 0,026 |
+| RN50-A0 | argmax | 0,758 | 0,755 (0,018) | 0,723 | 0,960 | 0,558 | 0,102 |
+| RN50-cutmix | argmax | 0,765 | **0,776** (0,027) | 0,719 | 0,925 | 0,586 | 0,157 |
+
+Dengan keputusan +bias_val, BACC uji: A0 0,740; A0-ES 0,705; A0-LS 0,726; A0-WD 0,739; R-cutmix 0,744; RN50-A0 0,760; RN50-cutmix 0,765. Aturan pemilihan berbasis validasi (ditetapkan sebelum run) memilih R-cutmix di antara empat kandidat MobileNetV3 (BACC val 0,761).
+
+### Uji hipotesis (rasio konservatif 0,278)
+| Hipotesis | Perbandingan (argmax) | Δ BACC (poin) | Fold + | p | p_holm | Putusan |
+|---|---|---|---|---|---|---|
+| H4 | R-cutmix − A0-ES | +6,25 | 10/10 | 0,0058 | 0,0116 | **didukung** |
+| H4 | R-cutmix − A0-LS | +5,25 | 10/10 | 0,0004 | 0,0012 | **didukung** |
+| H4 | R-cutmix − A0-WD | +2,70 | 10/10 | 0,0631 | 0,0631 | tidak didukung |
+| H5 | A0-ES − A0 | −3,07 | 0/10 | 0,0599 | 0,1198 | tidak didukung |
+| H5 | A0-LS − A0 | −2,07 | 0/10 | 0,0189 | 0,0568 | tidak didukung |
+| H5 | A0-WD − A0 | +0,48 | 5/10 | 0,655 | 0,655 | tidak didukung |
+| H6 | RN50-cutmix − RN50-A0 | +2,05 | 7/10 | 0,126 | – | tidak didukung |
+
+Dengan rasio lama 0,25, putusan tidak berubah (R-cutmix − A0-WD p = 0,055). Rincian per fold ada di `metrics.json` → `konfirmasi`.
+
+### Kalibrasi (deskriptif, rata-rata 10 fold)
+| Varian | T | ECE prior-seimbang | ECE prior-latih | ECE setelah TS | NLL prior-latih | NLL setelah TS |
+|---|---|---|---|---|---|---|
+| A0 | 2,49 | 0,110 | 0,112 | 0,022 | 0,758 | 0,473 |
+| A0-ES | 1,47 | 0,061 | 0,068 | 0,027 | 0,565 | 0,514 |
+| A0-LS | 0,91 | 0,232 | 0,046 | 0,036 | 0,550 | 0,546 |
+| A0-WD | 2,14 | 0,099 | 0,108 | 0,026 | 0,703 | 0,481 |
+| R-cutmix | 1,15 | 0,026 | 0,036 | 0,026 | 0,469 | 0,462 |
+| RN50-A0 | 2,25 | 0,102 | 0,106 | 0,029 | 0,684 | 0,444 |
+| RN50-cutmix | 1,10 | 0,157 | 0,038 | 0,032 | 0,467 | 0,462 |
+
+Epoch terpilih A0-ES: 3–6 (median 5) dari 20.
 
 ## Kesimpulan
-[BELUM DIJALANKAN]
+1. **Keunggulan CutMix tidak dijelaskan oleh *early stopping* atau *label smoothing*.** H4 didukung terhadap A0-ES (+6,25 poin) dan A0-LS (+5,25 poin).
+2. **Terhadap A0-WD, H4 tidak didukung.** R-cutmix unggul di 10/10 fold (+2,70 poin), tetapi p = 0,063. Sesuai aturan, ini bukan bukti bahwa keduanya setara. Kesimpulan yang jujur: *weight decay* besar belum terbukti menyamai CutMix, dan CutMix juga belum terbukti lebih baik daripadanya.
+3. **A0 tidak terbukti "kurang disetel" (H5 tidak didukung).** *Early stopping* dan *label smoothing* justru menurunkan BACC argmax di 10/10 fold. *Weight decay* 0,5 tidak mengubah BACC (+0,48 poin). Kritik "baseline terlalu lemah" tidak didukung data untuk ketiga perbaikan sederhana ini (masing-masing satu nilai hiperparameter, tidak dituning).
+4. **Efek CutMix pada ResNet-50 tidak terkonfirmasi (H6).** Arahnya sama (+2,05 poin, 7/10 fold), tetapi lebih kecil dan berderau. Hiperparameter ResNet-50 tidak dituning ulang. Klaim harus dibatasi pada MobileNetV3-Large.
+5. **Kalibrasi.**
+   - *Temperature scaling* menurunkan ECE semua varian ke 0,022–0,036. Jadi keunggulan kalibrasi CutMix **hilang** bila TS pasca-latih diizinkan; A0+TS (0,022) bahkan sedikit lebih rendah daripada R-cutmix (0,026).
+   - NLL setelah TS masih sedikit lebih rendah untuk R-cutmix (0,462 vs 0,473), tetapi selisih ini tidak diuji.
+   - Klaim yang aman: CutMix menghasilkan probabilitas yang hampir terkalibrasi **tanpa** langkah pasca-latih (T ≈ 1,15), sedangkan A0 butuh T ≈ 2,5. Ini sejalan dengan Wang dkk. (2021).
+   - A0-LS dan RN50-cutmix memiliki ECE prior-seimbang yang tinggi tetapi ECE prior-latih rendah. Pada kedua varian ini, ECE prior-seimbang terutama mencerminkan pergeseran prior, bukan miskalibrasi.
+6. **Catatan deskriptif.** AUROC makro RN50-cutmix lebih rendah daripada RN50-A0 (0,925 vs 0,960), walaupun BACC-nya lebih tinggi. Sebabnya belum diperiksa.

@@ -206,13 +206,15 @@ Re-implementasi tidak persis, irisan antar-dataset, pemetaan label ISIC 2019, va
   - [x] Eksperimen 05 regularisasi (`05-regularisasi/`) → `hasil/20261109-164154`: terpilih R-cutmix, +bias_val +1,05 poin (p_holm 1,000) → tidak didukung; argmax mixup/cutmix/SD +2,6–3,4 poin (5/5 fold, p_holm ≥ 0,35)
   - [x] Eksperimen 06 konfirmasi regularisasi (`06-konfirmasi-regularisasi/`, split seed 1+2, 10 fold) → `hasil/20261115-150601`: H1/H2 tidak didukung; terdekat R-cutmix argmax +3,82 poin vs A0 argmax (9/10 fold, p_holm 0,056) dan +2,91 vs A0 +bias_val (p_holm 0,120); arah konsisten dengan eksperimen 05
   - [x] Eksperimen 08 konfirmasi pada split v1 (`08-konfirmasi-split-v1/`, split v1 dedup seed 1+2, 10 fold) → `hasil/20261125-035501`: **H1, H2, H3 didukung untuk R-cutmix**; argmax +3,18 poin vs A0 argmax (9/10 fold, p_holm 0,0135) dan +2,46 vs A0 +bias_val (10/10 fold, p_holm 0,0151); R-mixup/R-sd tidak didukung; pergeseran v1 − v0 < 1 poin (argmax)
+  - [x] Eksperimen 09 analisis ulang tanpa latih (`09-analisis-ulang/`) → `hasil/20261202-015954`: rasio uji-t konservatif tidak mengubah putusan; keunggulan kalibrasi bertahan setelah prior dikembalikan; TOST: 3/16 varian modul setara dengan A0
+  - [x] Eksperimen 10 *baseline* kuat + ResNet-50 (`10-baseline-kuat/`) → `hasil/20261202-015840`: H4 didukung vs A0-ES (+6,25) dan A0-LS (+5,25), tidak vs A0-WD (+2,70, p 0,063); H5 tidak didukung (ES/LS menurunkan BACC); H6 ResNet-50 tidak didukung (+2,05, p 0,126); TS menyamakan ECE semua varian
   - [ ] 3×5 fold untuk varian terpilih bila MDE menuntut
   - [ ] Mask U-Net (ISIC 2018 Task 1, irisan dikeluarkan) untuk sub-varian A3
   - [x] Ulang dengan split v1 (dedup) → eksperimen 08
-  - [ ] Uji hold-out ISIC 2018 Test (1.512 citra) untuk konfigurasi final A0 + CutMix (argmax) → §4.6
+  - [x] Uji hold-out ISIC 2018 Test (1.512 citra) untuk konfigurasi final A0 + CutMix (argmax) → §4.6, eksperimen 11
 
 ### 4.6 Uji eksternal (sekali)
-- [ ] Konfigurasi final setiap RQ diuji pada ISIC 2018 Test (1.512 citra) dengan bootstrap CI
+- [x] Konfigurasi final setiap RQ diuji pada ISIC 2018 Test (1.512 citra) dengan bootstrap CI → eksperimen 11 (`11-uji-eksternal-isic2018/`)
 - [ ] *(Publikasi)* uji lintas domain ISIC 2019 dengan pemetaan label
 
 ### 4.7 Analisis

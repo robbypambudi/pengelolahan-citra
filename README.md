@@ -28,6 +28,9 @@ uv run pytest           # jalankan tes paket citra/
 
 Dataset HAM10000 tidak disertakan. Unduh dari
 [Harvard Dataverse](https://doi.org/10.7910/DVN/DBW86T) dan letakkan di `data/mentah/`.
+Uji eksternal (eksperimen 11) memakai ISIC 2018 Task 3 Test dari
+[ISIC Challenge](https://challenge.isic-archive.com/data/#2018), diekstrak ke
+`data/mentah/isic2018/` (checksum di `SHA256SUMS-test.txt`).
 
 ## Struktur
 
@@ -74,6 +77,9 @@ Setiap run menulis ke `hasil/<waktu>/` di folder eksperimennya: salinan `config.
 | 06 | `konfirmasi-regularisasi` | Uji konfirmasi regularisasi |
 | 07 | `split-v1-dedup` | Split v1 dengan deduplikasi lintas `lesion_id` |
 | 08 | `konfirmasi-split-v1` | Ulangan konfirmasi regularisasi pada split v1 |
+| 09 | `analisis-ulang` | Analisis ulang tanpa latih: rasio uji-t, kalibrasi prior, TOST |
+| 10 | `baseline-kuat` | CutMix vs *baseline* kuat (ES, LS, WD) dan ResNet-50 |
+| 11 | `uji-eksternal-isic2018` | Uji eksternal sekali pada ISIC 2018 Task 3 Test |
 
 ## Prinsip reproduktibilitas
 
