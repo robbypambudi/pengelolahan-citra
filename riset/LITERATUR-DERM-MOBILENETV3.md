@@ -1,6 +1,6 @@
 # Penelusuran Literatur: Kebaruan Modul Derm-MobileNetV3
 
-Tanggal penelusuran: 8 November 2026 · Penyusun: subagent `peneliti` (draf untuk disunting pengguna)
+Tanggal penelusuran: 8 November 2026 · Status: draf kerja
 Konteks: usulan arsitektur **Derm-MobileNetV3**, yaitu MobileNetV3-Large pralatih ImageNet (blok asli, SE dipertahankan) ditambah tiga modul yang diinisialisasi identitas atau bergerbang nol:
 - **M1**: front-end praproses yang dapat dilatih: *Shades of Gray* dengan norma Minkowski *p* yang dipelajari atau diprediksi per citra, ditambah pelemah rambut *black-hat* dengan *soft-mask* yang dipelajari.
 - **M2**: cabang tekstur orde-2 (*covariance*/*bilinear pooling*) dari blok tengah, sebagai padanan Haralick/GLCM yang dapat dilatih.

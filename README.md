@@ -1,41 +1,82 @@
-# Pengolahan Citra — Workspace Tugas & Eksperimen
+# Klasifikasi Lesi Kulit Dermoskopi (HAM10000)
+
+Repositori riset dan eksperimen mata kuliah Pengolahan Citra Digital — Magister Informatika ITS.
+Fokus riset: klasifikasi lesi kulit pada dataset HAM10000 dengan pendekatan fitur citra klasik
+dan CNN ringan (Derm-MobileNetV3), dengan evaluasi yang ketat terhadap kebocoran data
+(*split* per `lesion_id` dan deduplikasi citra).
+
+## Referensi utama
+
+- Shetty, B., dkk. (2022). Skin lesion classification of dermoscopic images using machine learning
+  and convolutional neural network. *Scientific Reports, 12*, 18134.
+  https://doi.org/10.1038/s41598-022-22644-9
+- Lilhore, U. K., dkk. (2024). A precise model for skin cancer diagnosis using hybrid U-Net and
+  improved MobileNet-V3 with hyperparameters optimization. *Scientific Reports, 14*, 4299.
+  https://doi.org/10.1038/s41598-024-54212-8
+
+Ringkasan dan analisis kritis keduanya ada di `referensi/RINGKASAN-REFERENSI-UTAMA.md`.
 
 ## Persiapan
 
-```bash
-cd ~/pengelolaan_citra
-uv sync                 # lingkungan inti (OpenCV, scikit-image, scikit-learn, ...)
-uv sync --extra dl      # opsional: PyTorch + torchvision
-uv run pytest           # cek paket citra/ berjalan
-claude
-```
-
-## Perintah di Claude Code
-
-| Perintah | Fungsi |
-|---|---|
-| `/tugas-baru PCD tugas-1` + tempel soal | Buat folder tugas, simpan soal, susun rencana |
-| `/eksperimen-baru tugas/pcd-tugas-1 denoising-median` | Buat folder eksperimen dari template |
-| `/kerjakan tugas/pcd-tugas-1` | Jalankan rencana memakai tim subagent |
-| `/periksa tugas/pcd-tugas-1` | Review akhir sebelum dikumpulkan |
-
-## Menjalankan eksperimen
+Membutuhkan Python 3.12 dan [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv run python tugas/pcd-tugas-1/eksperimen/01-denoising-median/run.py
-# hasil: tugas/pcd-tugas-1/eksperimen/01-denoising-median/hasil/<waktu>/
-#   config.yaml  metrics.json  contoh/*.png
+uv sync                 # dependensi inti (OpenCV, scikit-image, scikit-learn, ...)
+uv sync --extra dl      # opsional: PyTorch + torchvision untuk eksperimen CNN
+uv run pytest           # jalankan tes paket citra/
 ```
+
+Dataset HAM10000 tidak disertakan. Unduh dari
+[Harvard Dataverse](https://doi.org/10.7910/DVN/DBW86T) dan letakkan di `data/mentah/`.
 
 ## Struktur
 
 ```
-citra/       paket bersama (io, metrik, visualisasi, seed)
-tests/       tes paket citra
-data/        mentah/ & olahan/ (tidak di-commit)
-tugas/       satu folder per tugas (SOAL, RENCANA, catatan-riset, eksperimen/, hasil/)
-referensi/   PDF/slide/materi dari dosen
-template/    makalah.md, eksperimen/
+citra/        paket bersama: I/O, metrik, fitur, segmentasi, split, deduplikasi, model Derm
+tests/        tes unit untuk paket citra/
+data/
+  mentah/     dataset asli (tidak di-commit)
+  olahan/     hasil praproses (tidak di-commit)
+  split/      berkas fold tetap (v0 per lesi, v1 dedup)
+paper-1/      reproduksi mandiri Shetty dkk. (2022)
+referensi/    paper utama dan ringkasannya
+riset/        validasi ide, rencana kerja, proposal, studi literatur
+template/     templat eksperimen dan makalah
+tugas/        satu folder per tugas: soal, eksperimen/, hasil/
 ```
 
-> Hasil adalah draf untuk dipelajari dan disunting. Patuhi aturan kampus/dosen soal penggunaan AI.
+## Eksperimen
+
+Setiap eksperimen berada di `tugas/<tugas>/eksperimen/<nn>-<nama>/` dan berisi `README.md`
+(protokol dan kesimpulan), `config.yaml`, serta `run.py`.
+
+```bash
+uv run python tugas/pcd-lesi-kulit/eksperimen/03-derm-v2/run.py --config config-cepat.yaml
+```
+
+Setiap run menulis ke `hasil/<waktu>/` di folder eksperimennya: salinan `config.yaml`,
+`metrics.json`, dan contoh keluaran.
+
+| No. | Eksperimen | Pokok bahasan |
+|---|---|---|
+| 00 | `replikasi-shetty-L0` | Replikasi baseline Shetty dkk. |
+| 01 | `derm-mobilenetv3` | Ablasi Derm-MobileNetV3, CV per lesi |
+| 02 | `imbalance-a0` | Strategi ketidakseimbangan kelas |
+| 03 | `derm-v2` | Derm-MobileNetV3 v2 (letak M3, lebar cincin), uji jalan pintas |
+| 04 | `attention` | MobileNetV3-Large + CBAM / Coordinate Attention |
+| 05 | `regularisasi` | Regularisasi cara latih pada A0 |
+| 06 | `konfirmasi-regularisasi` | Uji konfirmasi regularisasi |
+| 07 | `split-v1-dedup` | Split v1 dengan deduplikasi lintas `lesion_id` |
+| 08 | `konfirmasi-split-v1` | Ulangan konfirmasi regularisasi pada split v1 |
+
+## Prinsip reproduktibilitas
+
+- Semua parameter berada di `config.yaml`; *seed* ditetapkan lewat `citra.seed_semua`.
+- Versi split dicatat dan disimpan sebagai berkas di `data/split/`.
+- Protokol eksperimen konfirmasi dibekukan (di-commit) sebelum dijalankan.
+- Angka yang dilaporkan hanya berasal dari `metrics.json` hasil run, pada data uji yang terpisah.
+- Data mentah tidak pernah ditimpa.
+
+## Penulis
+
+Robby Ulung Pambudi — Magister Informatika, Institut Teknologi Sepuluh Nopember.

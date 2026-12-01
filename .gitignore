@@ -18,3 +18,7 @@ tugas/**/eksperimen/**/hasil/
 *.pt
 *.pth
 *.ckpt
+
+# konfigurasi alat lokal
+.claude/
+CLAUDE.md

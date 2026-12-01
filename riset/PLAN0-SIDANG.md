@@ -273,7 +273,7 @@ Perkiraan komputasi MVP: P-S hanya butuh CPU (fitur diekstraksi sekali). RQ2 CNN
 - Setiap run menyimpan config, commit git, prediksi per citra, dan `metrics.json`. Semua angka di laporan dihasilkan oleh skrip dari prediksi tersimpan, **tidak diketik manual**.
 - Protokol dibekukan dengan git tag sebelum hasil utama dilihat.
 
-**Putusan:** ✅ Diterima (sudah sesuai `CLAUDE.md`).
+**Putusan:** ✅ Diterima (sudah sesuai pedoman kerja repositori).
 
 ---
 

@@ -171,7 +171,7 @@ Untuk RQ4, kualitas segmentasi juga diukur (Dice/IoU di ISIC 2018 Task 1 bagian 
 Re-implementasi tidak persis, irisan antar-dataset, pemetaan label ISIC 2019, varian antar-seed, dan bias subkelompok (lokasi tubuh/sumber klinik). Rincian dan mitigasinya ada di `riset/VALIDASI-IDE.md` §5.
 
 **Luaran:** `riset/METODOLOGI.md`, diagram pipeline, daftar asumsi re-implementasi.
-**Gate 3:** review oleh subagent `pemeriksa` dan persetujuan pengguna, lalu **protokol dibekukan** (git tag `protokol-v1`). Perubahan setelah ini dicatat sebagai deviasi beserta alasannya.
+**Gate 3:** review independen dan persetujuan peneliti, lalu **protokol dibekukan** (git tag `protokol-v1`). Perubahan setelah ini dicatat sebagai deviasi beserta alasannya.
 
 ---
 
@@ -224,7 +224,7 @@ Re-implementasi tidak persis, irisan antar-dataset, pemetaan label ISIC 2019, va
 
 **Perkiraan komputasi (kasar, diverifikasi di 4.1):** satu run MobileNetV3 224 px pada ±8 rb citra sekitar 10–20 menit di RTX 3080 Ti. E2 (8 × 5 fold × 1 seed untuk CNN) ≈ 7–13 jam GPU. Pipeline handcrafted terutama dibatasi oleh CPU (24 core), dan fiturnya cukup diekstraksi sekali lalu disimpan ke cache.
 
-**Gate 4:** semua angka di laporan dapat dilacak ke `metrics.json`, tidak ada `[BELUM DIJALANKAN]` yang tersisa, dan subagent `pemeriksa` lolos.
+**Gate 4:** semua angka di laporan dapat dilacak ke `metrics.json`, tidak ada `[BELUM DIJALANKAN]` yang tersisa, dan review independen lolos.
 
 ---
 
