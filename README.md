@@ -38,6 +38,7 @@ Uji eksternal (eksperimen 11) memakai ISIC 2018 Task 3 Test dari
 citra/                      paket bersama: I/O, metrik, fitur, segmentasi, split, deduplikasi, model Derm
 tests/                      tes unit untuk paket citra/
 experiments/<nn>-<nama>/    eksperimen bernomor: README (protokol & kesimpulan), config, skrip
+notebooks/                  notebook rangkuman eksperimen 00–11 (langkah + hasil)
 data/
   mentah/                   dataset asli (tidak di-commit)
   olahan/                   hasil praproses (tidak di-commit)
@@ -55,6 +56,9 @@ templates/                  templat eksperimen dan makalah
 ```
 
 ## Eksperimen
+
+Ringkasan seluruh alur (langkah, perintah, dan hasil eksperimen 00–11 dalam satu tempat):
+[`notebooks/eksperimen-00-11.ipynb`](notebooks/eksperimen-00-11.ipynb).
 
 Setiap eksperimen berada di `experiments/<nn>-<nama>/` dan berisi `README.md`
 (protokol dan kesimpulan), `config.yaml`, serta `run.py`.
